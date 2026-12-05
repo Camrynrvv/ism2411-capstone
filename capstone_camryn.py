@@ -1,4 +1,23 @@
+"""
+ISM2411 Capstone —  help deskAnalysis
+Author: Camryn Varnadoe
+Date:   12/5/2026
+
+Business Questions:
+1. Which ticket types take longest, and which miss their deadline most?
+2. Which support channel has the happiest clients?
+3. Which day of the week is busiest, and did anything unusual happen in the fall?
+
+AI Disclosure: [What, if anything, you used AI for]
+I used AI to help me understand the mistakes I had made in my code. AI assisted me in correcting my
+errors and improving my code. I also used AI when I got stuck and did not know how to procede, it 
+pushed me in the right direction so I could understand what I needed to do next. 
+"""
+
+
 import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 # LOAD DATA
 
@@ -20,22 +39,6 @@ print("\nDESCRIBE")
 print(df.describe())
 
 
-"""
-DATA QUALITY OBSERVATIONS
-
-1. Opened Date has 27 missing values.
-2. Channel has 120 missing values.
-3. Satisfaction has 702 missing values.
-4. Opened Date is stored as text and will need conversion to datetime.
-5. Billed Amount is stored as text instead of a numeric type.
-6. Negative Billed Amount values appear to represent service credits.
-7. Category may contain capitalization, spacing, or spelling issues that
-   must be checked with value_counts().
-8. Duplicate rows may exist and should be investigated.
-9. Resolution Hours contains an impossible value of 9999 hours
-   (shown by describe()), which should be removed.
-10. Column names contain spaces and capital letters and should be standardized.
-"""
 
 # Standardize column names
 
@@ -146,3 +149,111 @@ print(df.describe())
 
 print("\nTICKETS BY CATEGORY")
 print(df["category"].value_counts())
+
+# ── BUSINESS QUESTION 1 ──
+# Which ticket types take longest?
+
+avg_resolution = (
+    df.groupby("category")["resolution_hours"]
+    .mean()
+    .sort_values(ascending=False)
+)
+
+plt.figure(figsize=(8,5))
+avg_resolution.plot(kind="bar")
+
+plt.title("Average Resolution Hours by Ticket Category")
+plt.xlabel("Ticket Category")
+plt.ylabel("Average Resolution Hours")
+
+plt.tight_layout()
+
+plt.savefig(
+    "charts/question1_resolution_by_category.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.close()
+
+# Which ticket types miss their deadline most?
+
+df["missed_deadline"] = df["billed_amount"] < 0
+
+deadline_rates = (
+    df.groupby("category")["missed_deadline"]
+    .mean()
+    .sort_values(ascending=False)
+)
+
+plt.figure(figsize=(8,5))
+deadline_rates.plot(kind="bar", color="red")
+
+plt.title("Missed Deadline Rate by Ticket Category")
+plt.xlabel("Ticket Category")
+plt.ylabel("Rate")
+
+plt.tight_layout()
+
+plt.savefig(
+    "charts/question1_deadline_rate.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.close()
+
+# ── BUSINESS QUESTION 2 ──
+# Which support channel has the happiest clients?
+
+channel_sat = (
+    df.groupby("channel")["satisfaction"]
+    .mean()
+    .sort_values(ascending=False)
+)
+
+plt.figure(figsize=(8,5))
+channel_sat.plot(kind="bar", color="green")
+
+plt.title("Average Satisfaction by Support Channel")
+plt.xlabel("Support Channel")
+plt.ylabel("Average Satisfaction")
+
+plt.tight_layout()
+
+plt.savefig(
+    "charts/question2_satisfaction.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.close()
+
+# ── BUSINESS QUESTION 3 ──
+# Which day of the week is busiest?
+
+tickets_by_day = df["day_of_week"].value_counts()
+
+plt.figure(figsize=(8,5))
+tickets_by_day.plot(kind="bar")
+
+plt.title("Tickets Opened By Day Of Week")
+plt.xlabel("Day")
+plt.ylabel("Number Of Tickets")
+
+plt.tight_layout()
+
+plt.savefig(
+    "charts/question3_day_of_week.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.close()
+
+df.to_csv(
+    "data/clean_data.csv",
+    index=False
+)
+
+print("\nCapstone complete.")
